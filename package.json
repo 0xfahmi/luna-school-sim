@@ -1,1 +1,18 @@
-{"dependencies":{"@pixiv/three-vrm":"3.6.1","mp4-muxer":"5.2.2","puppeteer":"26.1.0","puppeteer-core":"26.1.0","three":"0.187.0"},"description":"Luna Quantum 40s - Motion 3D vertical video, render on laptop GPU (RTX 2050)","name":"luna-quantum-40s","private":true,"scripts":{"render":"node scripts/render.mjs encode","stills":"node scripts/render.mjs stills","subs":"node scripts/render.mjs subs"},"type":"module","version":"1.0.0"}
+{
+  "name": "luna-school-sim",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.1.2",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

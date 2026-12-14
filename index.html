@@ -1,41 +1,212 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<title>Luna Quantum 40s</title>
-<style>
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e1e;
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
-  canvas{display:block}
-  #overlay{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}
-  #headline{position:absolute;top:3.2%;left:50%;transform:translateX(-50%);
-    max-width:92%;text-align:center;color:#fff;font-weight:800;letter-spacing:.02em;
-    font-size:clamp(20px,5.2vw,44px);line-height:1.15;
-    background:rgba(10,10,18,.55);border:2px solid rgba(255,255,255,.35);
-    border-radius:16px;padding:.32em .6em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-  #headline.alert{background:rgba(150,18,28,.82);border-color:#ffb3ba}
-  #subtitle{position:absolute;bottom:9.5%;left:50%;transform:translateX(-50%);
-    width:92%;text-align:center;color:#fff;font-weight:700;
-    font-size:clamp(18px,4.6vw,38px);line-height:1.25;
-    text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.85)}
-  #subtitle .box{background:rgba(0,0,0,.45);border-radius:12px;
-    padding:.14em .4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-  #subtitle .w{display:inline-block;opacity:.92;margin:0 .14em}
-  #subtitle .w.done{opacity:1}
-  #subtitle .w.active{color:#ffe93d;opacity:1;transform:scale(1.14) rotate(-1.5deg);
-    text-shadow:0 0 14px rgba(167,139,250,.95),0 0 30px rgba(124,58,237,.8),0 2px 6px #000}
-  #watermark{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);
-    color:rgba(255,255,255,.95);font-weight:600;font-size:clamp(14px,3.2vw,26px);
-    background:rgba(0,0,0,.35);border-radius:999px;padding:.28em .9em;letter-spacing:.03em}
-</style>
-<script type="importmap">{"imports":{
-  "three":"/node_modules/three/build/three.module.js",
-  "three/addons/":"/node_modules/three/examples/jsm/",
-  "@pixiv/three-vrm":"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"
-}}</script>
-</head><body>
-<div id="overlay">
-  <div id="headline"></div>
-  <div id="subtitle"><span class="box"></span></div>
-  <div id="watermark">mfahmi_btc</div>
-</div>
-<script type="module" src="/src/scene.js"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luna's School Life — 3D School Simulation | 0xfahmi.site</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="overlay active">
+      <div class="loading-card">
+        <div class="badge">3D VRM SCHOOL SIMULATION</div>
+        <h1>Luna's School Life</h1>
+        <p class="subtitle">Rahasia Menjelang Festival Sekolah • by Fahmi (0xfahmi.eth)</p>
+        <div class="progress-wrap">
+          <div id="loading-bar" class="progress-bar"></div>
+        </div>
+        <p id="loading-text">Memuat dunia sekolah & karakter VRM...</p>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="day-pill">
+          <span id="hud-day">Hari 1</span>
+          <span class="dot">•</span>
+          <span id="hud-clock">07:30</span>
+          <span id="hud-period" class="period-tag">Pagi</span>
+        </div>
+        <div class="quest-box">
+          <div class="quest-label">MISI AKTIF</div>
+          <div id="hud-quest">Temui Bu Sari di Ruang Kelas</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stats-grid">
+          <div class="stat-pill">
+            <span class="stat-icon">⚡</span>
+            <div>
+              <div class="stat-name">Energi</div>
+              <div class="stat-bar"><div id="bar-energy" style="width: 100%"></div></div>
+            </div>
+            <span id="val-energy" class="stat-num">100</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">📘</span>
+            <div>
+              <div class="stat-name">Akademik</div>
+              <div class="stat-bar academic"><div id="bar-academic" style="width: 40%"></div></div>
+            </div>
+            <span id="val-academic" class="stat-num">40</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">💬</span>
+            <div>
+              <div class="stat-name">Sosial</div>
+              <div class="stat-bar social"><div id="bar-social" style="width: 40%"></div></div>
+            </div>
+            <span id="val-social" class="stat-num">40</span>
+          </div>
+        </div>
+
+        <button id="btn-bio" class="icon-btn" title="Bio Kreator (0xfahmi.site)">👤</button>
+        <button id="btn-menu" class="icon-btn" title="Menu & Ganti VRM">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Creator Pill Bottom-Right -->
+    <button id="creator-pill" class="hidden" title="Lihat Bio Kreator">
+      <span class="pulse-dot"></span>
+      <span>0xfahmi.eth</span>
+    </button>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" class="hidden">
+      <span class="key-cap">E</span>
+      <span id="interact-label">Bicara dengan Bu Sari</span>
+    </div>
+
+    <!-- Controls Hint -->
+    <div id="controls-hint" class="hidden">
+      <span><b>WASD / Panah</b> Jalan</span>
+      <span><b>Shift</b> Lari</span>
+      <span><b>Drag Mouse</b> Putar Kamera</span>
+      <span><b>E / Klik</b> Interaksi</span>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="hidden">
+      <div id="joystick-zone"><div id="joystick-knob"></div></div>
+      <button id="touch-interact" class="touch-btn hidden">Bicara</button>
+    </div>
+
+    <!-- Dialogue Box -->
+    <div id="dialogue-box" class="hidden">
+      <div class="dialogue-header">
+        <span id="dialogue-speaker" class="speaker-badge">Bu Sari</span>
+        <span id="dialogue-role" class="speaker-role">Wali Kelas 10-A</span>
+      </div>
+      <p id="dialogue-text"></p>
+      <div id="dialogue-choices" class="choices-list"></div>
+      <button id="dialogue-next" class="next-btn">Lanjut ▸</button>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="overlay">
+      <div class="modal-card">
+        <div class="badge">JAM PELAJARAN</div>
+        <h2 id="quiz-subject">Matematika — Kelas 10-A</h2>
+        <p id="quiz-question" class="modal-body"></p>
+        <div id="quiz-options" class="choices-list"></div>
+      </div>
+    </div>
+
+    <!-- Creator Bio Modal (0xfahmi.site style) -->
+    <div id="bio-modal" class="overlay">
+      <div class="modal-card bio-card">
+        <div class="modal-top">
+          <div class="bio-identity">
+            <div class="bio-avatar">0x</div>
+            <div>
+              <h2>Fahmi <span class="ens-tag">0xfahmi.eth</span></h2>
+              <p class="bio-sub">0xfahmi research • Web3 Researcher & 3D Creator</p>
+            </div>
+          </div>
+          <button id="btn-close-bio" class="close-btn">✕</button>
+        </div>
+
+        <p class="modal-body">
+          Peneliti Web3 independen, kontributor komunitas, dan kreator konten digital dari Indonesia. Aktif menulis riset seputar ekosistem <b>Ethereum</b>, <b>Solana</b>, <b>Bitcoin</b>, serta tokenisasi aset (xStocks), sekaligus membangun eksperimen web interaktif dan karakter 3D VRM.
+        </p>
+
+        <div class="bio-tags">
+          <span>Web3 Research</span>
+          <span>3D VRM & Three.js</span>
+          <span>AI Visuals</span>
+          <span>Anime & RPG</span>
+        </div>
+
+        <div class="bio-links">
+          <a href="https://0xfahmi.site" target="_blank" rel="noopener noreferrer" class="bio-link-btn primary">
+            🌐 Kunjungi 0xfahmi.site
+          </a>
+          <a href="https://x.com/mfahmi_btc" target="_blank" rel="noopener noreferrer" class="bio-link-btn">
+            𝕏 @mfahmi_btc
+          </a>
+          <a href="https://t.me/fahmi_research_hub" target="_blank" rel="noopener noreferrer" class="bio-link-btn">
+            📡 @fahmi_research_hub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu & VRM Customizer Modal -->
+    <div id="menu-modal" class="overlay">
+      <div class="modal-card">
+        <div class="modal-top">
+          <h2>Menu & Karakter VRM</h2>
+          <button id="btn-close-menu" class="close-btn">✕</button>
+        </div>
+        <p class="modal-desc">
+          Kamu bisa mengganti model <code>.vrm</code> Luna atau NPC kapan saja langsung dari browser.
+        </p>
+        <div class="vrm-slots">
+          <label class="vrm-slot">
+            <span>Luna (Pemain)</span>
+            <input type="file" accept=".vrm" data-slot="luna" />
+          </label>
+          <label class="vrm-slot">
+            <span>Bu Sari (Wali Kelas)</span>
+            <input type="file" accept=".vrm" data-slot="busari" />
+          </label>
+          <label class="vrm-slot">
+            <span>Nadia (Sahabat Kantin)</span>
+            <input type="file" accept=".vrm" data-slot="nadia" />
+          </label>
+          <label class="vrm-slot">
+            <span>Raka (Ketua Kelas - Opsional VRM)</span>
+            <input type="file" accept=".vrm" data-slot="raka" />
+          </label>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-reset-save" class="danger-btn">Reset Progres Cerita</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day Summary / Ending Modal -->
+    <div id="summary-modal" class="overlay">
+      <div class="modal-card">
+        <div id="summary-badge" class="badge">HARI SELESAI</div>
+        <h2 id="summary-title">Ringkasan Hari 1</h2>
+        <p id="summary-desc" class="modal-body"></p>
+        <div id="summary-stats" class="summary-stats"></div>
+        <button id="btn-next-day" class="primary-btn">Lanjut ke Hari Berikutnya</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
