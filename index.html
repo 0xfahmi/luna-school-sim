@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Luna Quantum 40s</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e1e;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
+  canvas{display:block}
+  #overlay{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}
+  #headline{position:absolute;top:3.2%;left:50%;transform:translateX(-50%);
+    max-width:92%;text-align:center;color:#fff;font-weight:800;letter-spacing:.02em;
+    font-size:clamp(20px,5.2vw,44px);line-height:1.15;
+    background:rgba(10,10,18,.55);border:2px solid rgba(255,255,255,.35);
+    border-radius:16px;padding:.32em .6em;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  #headline.alert{background:rgba(150,18,28,.82);border-color:#ffb3ba}
+  #subtitle{position:absolute;bottom:9.5%;left:50%;transform:translateX(-50%);
+    width:92%;text-align:center;color:#fff;font-weight:700;
+    font-size:clamp(18px,4.6vw,38px);line-height:1.25;
+    text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.85)}
+  #subtitle .box{background:rgba(0,0,0,.45);border-radius:12px;
+    padding:.14em .4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #subtitle .w{display:inline-block;opacity:.92;margin:0 .14em}
+  #subtitle .w.done{opacity:1}
+  #subtitle .w.active{color:#ffe93d;opacity:1;transform:scale(1.14) rotate(-1.5deg);
+    text-shadow:0 0 14px rgba(167,139,250,.95),0 0 30px rgba(124,58,237,.8),0 2px 6px #000}
+  #watermark{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);
+    color:rgba(255,255,255,.95);font-weight:600;font-size:clamp(14px,3.2vw,26px);
+    background:rgba(0,0,0,.35);border-radius:999px;padding:.28em .9em;letter-spacing:.03em}
+</style>
+<script type="importmap">{"imports":{
+  "three":"/node_modules/three/build/three.module.js",
+  "three/addons/":"/node_modules/three/examples/jsm/",
+  "@pixiv/three-vrm":"/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"
+}}</script>
+</head><body>
+<div id="overlay">
+  <div id="headline"></div>
+  <div id="subtitle"><span class="box"></span></div>
+  <div id="watermark">mfahmi_btc</div>
+</div>
+<script type="module" src="/src/scene.js"></script>
+</body></html>
